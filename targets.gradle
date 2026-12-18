@@ -9,7 +9,7 @@ ext.courierTargets = [
                 java      : 25,
                 loader    : "0.19.3",
                 mojmap    : false,
-                layers    : ["advancements/legacy", "entity/v26_1", "mixins/v26", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common"],
+                layers    : ["advancements/legacy", "entity/v26_1", "mixins/v26", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common", "commands/brigadier"],
                 mixins    : ["ChickenMixin", "LivingEntityMixin", "MobMixin", "MsgCommandMixin", "ServerCommonPacketListenerImplMixin", "TeamMsgCommandMixin"],
         ],
         "26.2"   : [
@@ -22,7 +22,17 @@ ext.courierTargets = [
                 java      : 25,
                 loader    : "0.19.3",
                 mojmap    : false,
-                layers    : ["advancements/legacy", "entity/v26_2", "mixins/v26", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common"],
+                layers    : ["advancements/legacy", "entity/v26_2", "mixins/v26", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common", "commands/brigadier"],
+                mixins    : ["ChickenMixin", "LivingEntityMixin", "MobMixin", "MsgCommandMixin", "ServerCommonPacketListenerImplMixin", "TeamMsgCommandMixin"],
+        ],
+        "26.4.1" : [
+                covers    : ["26.4.1"],
+                forgeCovers: [],
+                fabricApi : "0.169.5+26.4.1",
+                java      : 25,
+                loader    : "0.20.1",
+                mojmap    : false,
+                layers    : ["advancements/record", "entity/v26_3", "mixins/v26", "platform/v26_4", "advancementnames/modern", "ui/chest", "chicken/modern", "packets/common", "commands/v26_4"],
                 mixins    : ["ChickenMixin", "LivingEntityMixin", "MobMixin", "MsgCommandMixin", "ServerCommonPacketListenerImplMixin", "TeamMsgCommandMixin"],
         ],
         "26.3"   : [
@@ -35,7 +45,7 @@ ext.courierTargets = [
                 java      : 25,
                 loader    : "0.19.3",
                 mojmap    : false,
-                layers    : ["advancements/record", "entity/v26_3", "mixins/v26", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common"],
+                layers    : ["advancements/record", "entity/v26_3", "mixins/v26", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common", "commands/brigadier"],
                 mixins    : ["ChickenMixin", "LivingEntityMixin", "MobMixin", "MsgCommandMixin", "ServerCommonPacketListenerImplMixin", "TeamMsgCommandMixin"],
         ],
         "1.21.11": [
@@ -48,7 +58,7 @@ ext.courierTargets = [
                 java      : 21,
                 loader    : "0.16.0",
                 mojmap    : true,
-                layers    : ["advancements/legacy", "entity/mc1_21", "mixins/mc1_21", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common"],
+                layers    : ["advancements/legacy", "entity/mc1_21", "mixins/mc1_21", "platform/modern", "advancementnames/modern", "ui/dialog", "chicken/modern", "packets/common", "commands/brigadier"],
                 mixins    : ["ChickenMixin", "LivingEntityMixin", "MsgCommandMixin", "ServerCommonPacketListenerImplMixin", "TeamMsgCommandMixin"],
         ],
         "1.21.1" : [
@@ -61,7 +71,7 @@ ext.courierTargets = [
                 java      : 21,
                 loader    : "0.16.0",
                 mojmap    : true,
-                layers    : ["advancements/old", "advancementnames/old", "entity/mc1_20", "mixins/mc1_20", "platform/old", "ui/chat", "chicken/old", "packets/common"],
+                layers    : ["advancements/old", "advancementnames/old", "entity/mc1_20", "mixins/mc1_20", "platform/old", "ui/chat", "chicken/old", "packets/common", "commands/brigadier"],
                 mixins    : ["ChickenMixin", "LivingEntityMixin", "MsgCommandMixin", "ServerCommonPacketListenerImplMixin", "TeamMsgCommandMixin"],
         ],
         "1.20.1" : [
@@ -75,7 +85,7 @@ ext.courierTargets = [
                 loader    : "0.15.0",
                 mojmap    : true,
                 pluralData: true,
-                layers    : ["advancements/ancient", "advancementnames/ancient", "entity/mc1_20", "mixins/mc1_20", "platform/ancient", "ui/chat", "chicken/old", "packets/game"],
+                layers    : ["advancements/ancient", "advancementnames/ancient", "entity/mc1_20", "mixins/mc1_20", "platform/ancient", "ui/chat", "chicken/old", "packets/game", "commands/brigadier"],
                 mixins    : ["ChickenMixin", "LivingEntityMixin", "MsgCommandMixin", "ServerGamePacketListenerImplMixin", "ServerPlayerMixin", "TeamMsgCommandMixin"],
         ],
 ]

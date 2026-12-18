@@ -133,11 +133,11 @@ com.courierpost
 
 ## 3.6 멀티버전 구조
 
-26.1.2 / 26.2 / 26.3 / 1.21.11 / 1.21.1 / 1.20.1을 하나의 소스 트리로 지원한다. 공통 코드는 `src/main/java`에 두고, 버전마다 갈리는 부분만 `src/compat/` 아래 레이어로 분리한 뒤 `build.gradle`이 대상 버전에 맞는 디렉터리를 `sourceSets.main`에 붙인다.
+26.1.2 / 26.2 / 26.3 / 26.4.1 / 1.21.11 / 1.21.1 / 1.20.1을 하나의 소스 트리로 지원한다. 공통 코드는 `src/main/java`에 두고, 버전마다 갈리는 부분만 `src/compat/` 아래 레이어로 분리한 뒤 `build.gradle`이 대상 버전에 맞는 디렉터리를 `sourceSets.main`에 붙인다.
 
 ```
 src/compat/advancements/legacy       26.1.2, 26.2, 1.21.11   DisplayInfo 게터 + setLocation, 패킷 getAdded/getRemoved/...
-src/compat/advancements/record       26.3                    DisplayInfo 레코드 접근자, PositionedAdvancement
+src/compat/advancements/record       26.3, 26.4.1            DisplayInfo 레코드 접근자, PositionedAdvancement
 src/compat/advancements/old          1.21.1                  패킷 4인자 생성자
 src/compat/advancements/ancient      1.20.1                  패킷 안의 Advancement.Builder를 직접 고쳐 쓴다
 src/compat/advancementnames/modern   26.x, 1.21.11           Identifier, AdvancementType, HoverEvent.ShowText
@@ -145,19 +145,23 @@ src/compat/advancementnames/old      1.21.1                  ResourceLocation.fr
 src/compat/advancementnames/ancient  1.20.1                  new ResourceLocation, FrameType, Advancement(홀더 없음)
 src/compat/entity/v26_1              26.1.2                  EntityType.CHICKEN,  setInvulnerable, 변종
 src/compat/entity/v26_2              26.2                    EntityTypes.CHICKEN, setInvulnerable, 변종
-src/compat/entity/v26_3              26.3                    EntityTypes.CHICKEN, setPermanentlyInvulnerable, 변종
+src/compat/entity/v26_3              26.3, 26.4.1            EntityTypes.CHICKEN, setPermanentlyInvulnerable, 변종
 src/compat/entity/mc1_21             1.21.11                 EntityType.CHICKEN, 변종
 src/compat/entity/mc1_20             1.21.1, 1.20.1          animal.Chicken, 변종 없음
 src/compat/mixins/v26                26.x                    hurtServer, Mob.canAttack
 src/compat/mixins/mc1_21             1.21.11                 hurtServer, LivingEntity.canAttack
 src/compat/mixins/mc1_20             1.21.1, 1.20.1          hurt(DamageSource, float), LivingEntity.canAttack
-src/compat/platform/modern           26.x, 1.21.11           permissions(), gamerules 패키지, DustParticleOptions(int, float)
+src/compat/platform/v26_4            26.4.1                  PermissionCheck.Require(Permissions.COMMANDS_*)
+src/compat/platform/modern           26.1~26.3, 1.21.11      permissions(), gamerules 패키지, DustParticleOptions(int, float)
 src/compat/platform/old              1.21.1                  hasPermissions, GameRules.RULE_*, Vector3f 더스트
 src/compat/platform/ancient          1.20.1                  old + new ResourceLocation, 언어 캡처 믹스인
-src/compat/ui/dialog                 26.x, 1.21.11           바닐라 Dialog API 설정 화면
+src/compat/ui/chest                  26.4.1                  상자 창 설정 화면(항목 클릭: 켜고 끄기 / 숫자는 -10·-1·+1·+10 단계 후 확인)
+src/compat/ui/dialog                 26.1~26.3, 1.21.11      바닐라 Dialog API 설정 화면
 src/compat/ui/chat                   1.21.1, 1.20.1          클릭 가능한 채팅 메뉴 설정 화면
 src/compat/chicken/modern|old                                animal.chicken.Chicken / animal.Chicken
 src/compat/packets/common            1.21.1 이상             ServerCommonPacketListenerImpl.send
+src/compat/commands/brigadier        26.3 이하 전부          Brigadier StringArgumentType, SharedSuggestionProvider
+src/compat/commands/v26_4            26.4.1                  net.minecraft.commands.arguments.StringArgument, 서버 자동완성은 SuggestionProviders.serverOnly
 src/compat/packets/game              1.20.1                  ServerGamePacketListenerImpl.send
 ```
 
@@ -221,7 +225,7 @@ cd courierpost
 ./gradlew collect -Pmc=26.2
 ```
 
-대상 버전은 `-Pmc`로 고른다 (`26.1.2`, `26.2`, `26.3`, `1.21.11`, `1.21.1`, `1.20.1`). 생략하면 `default_minecraft_version`. 산출물은 `dist/courierpost-1.0.0+<버전>.jar`.
+대상 버전은 `-Pmc`로 고른다 (`26.1.2`, `26.2`, `26.3`, `26.4.1`, `1.21.11`, `1.21.1`, `1.20.1`). 생략하면 `default_minecraft_version`. 산출물은 `dist/courierpost-1.0.0+<버전>.jar`.
 
 버전별 Fabric API는 `build.gradle`의 `targets` 맵에 박혀 있고, 전부 실측치다.
 
@@ -378,3 +382,13 @@ Minecraft 클라이언트 없이, 원시 소켓으로 26.2 프로토콜을 직�
 - 진짜 클라이언트 접속. 모든 검증은 직접 만든 프로토콜 프로브로 했다. 바닐라 클라이언트가 우리가 보내는 패킷을 전부 정상으로 받아들이는지는 확인하지 못했다. 다만 우리는 바닐라가 만든 패킷을 그대로 통과시키거나(발전과제만 텍스트 교체) 시스템 메시지를 쓸 뿐이라 위험은 낮다.
 - 장시간 안정성. 가장 긴 세션이 7분이다. 메모리 누수나 장시간 누적 문제는 모른다.
 - 여러 차원에 플레이어가 흩어진 상태에서의 동시 배달. 차원 이동은 단일 전서구로만 확인했다.
+
+---
+
+## 26.4.1 (2026-12-18)
+
+- 26.4 부터 명령 인수는 Brigadier 기본 타입(`StringArgumentType` 등)을 받지 않는다. `net.minecraft.commands.arguments.StringArgument` 같은 마인크래프트 자체 타입만 받고, 서버에서 만드는 자동완성은 `SuggestionProviders.serverOnly`, 고정 목록은 `SuggestLiteralString.suggestLiteral`, `requires` 는 `Commands.hasPermission(...)` 형태만 허용한다(아니면 서버 시작 때 예외). 그래서 명령 쪽을 `commands/brigadier`·`commands/v26_4` 레이어(`Args`)로 나눴다.
+- 권한: `Commands.LEVEL_*` 가 없어지고 `new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)` 형태.
+- Loom 1.17 은 26.4 의 버전 정보를 읽지 못해(`"3-mojang"` 숫자 변환 오류) 26.4 대상만 Loom 1.20.2 를 쓴다(`settings.gradle`). Gradle 은 9.9.4.
+- 설정 화면은 26.4.1 에서 상자 창(`ui/chest`)이다. 다른 버전은 그대로 대화 상자.
+- 26.4.1 Forge 빌드는 아직 없다.

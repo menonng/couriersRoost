@@ -4,17 +4,16 @@ import com.courierpost.CourierPost;
 import com.courierpost.bird.BirdManager;
 import com.courierpost.bird.CourierBird;
 import com.courierpost.chat.Localization;
+import com.courierpost.compat.Args;
 import com.courierpost.compat.Platform;
 import com.courierpost.config.CourierConfig;
 import com.courierpost.ui.ConfigDialog;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.server.level.ServerPlayer;
 
 import java.util.List;
@@ -23,8 +22,7 @@ import static net.minecraft.commands.Commands.argument;
 import static net.minecraft.commands.Commands.literal;
 
 public final class CourierCommands {
-    private static final SuggestionProvider<CommandSourceStack> KEY_SUGGESTIONS =
-            (context, builder) -> SharedSuggestionProvider.suggest(CourierConfig.KEYS, builder);
+    private static final SuggestionProvider<CommandSourceStack> KEY_SUGGESTIONS = Args.literals(CourierConfig.KEYS);
 
     private CourierCommands() {
     }
@@ -35,26 +33,26 @@ public final class CourierCommands {
                 .executes(CourierCommands::openDialog)
                 .then(literal("reload").executes(CourierCommands::reload))
                 .then(literal("toggle")
-                        .then(argument("key", StringArgumentType.word())
+                        .then(argument("key", Args.word())
                                 .suggests(KEY_SUGGESTIONS)
                                 .executes(CourierCommands::toggle)))
                 .then(literal("edit")
-                        .then(argument("key", StringArgumentType.word())
+                        .then(argument("key", Args.word())
                                 .suggests(KEY_SUGGESTIONS)
                                 .executes(CourierCommands::edit)))
                 .then(literal("apply")
-                        .then(argument("key", StringArgumentType.word())
+                        .then(argument("key", Args.word())
                                 .suggests(KEY_SUGGESTIONS)
-                                .then(argument("value", StringArgumentType.greedyString())
+                                .then(argument("value", Args.greedy())
                                         .executes(CourierCommands::apply))))
                 .then(literal("get")
-                        .then(argument("key", StringArgumentType.word())
+                        .then(argument("key", Args.word())
                                 .suggests(KEY_SUGGESTIONS)
                                 .executes(CourierCommands::get)))
                 .then(literal("set")
-                        .then(argument("key", StringArgumentType.word())
+                        .then(argument("key", Args.word())
                                 .suggests(KEY_SUGGESTIONS)
-                                .then(argument("value", StringArgumentType.greedyString())
+                                .then(argument("value", Args.greedy())
                                         .executes(CourierCommands::set)))));
 
         dispatcher.register(literal("birds")
@@ -76,7 +74,7 @@ public final class CourierCommands {
 
     private static int toggle(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String key = StringArgumentType.getString(context, "key");
+        String key = Args.getString(context, "key");
         if (!ConfigDialog.toggle(key)) {
             context.getSource().sendFailure(Localization.text(context.getSource(), "courierpost.command.config.unknown_key", key));
             return 0;
@@ -88,7 +86,7 @@ public final class CourierCommands {
 
     private static int edit(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String key = StringArgumentType.getString(context, "key");
+        String key = Args.getString(context, "key");
         if (!ConfigDialog.isEditable(key)) {
             context.getSource().sendFailure(Localization.text(context.getSource(), "courierpost.command.config.unknown_key", key));
             return 0;
@@ -99,13 +97,13 @@ public final class CourierCommands {
 
     private static int apply(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         ServerPlayer player = context.getSource().getPlayerOrException();
-        String key = StringArgumentType.getString(context, "key");
+        String key = Args.getString(context, "key");
         CourierConfig config = CourierPost.config();
         if (config.get(key) == null) {
             context.getSource().sendFailure(Localization.text(context.getSource(), "courierpost.command.config.unknown_key", key));
             return 0;
         }
-        String value = ConfigDialog.normalize(key, StringArgumentType.getString(context, "value").trim());
+        String value = ConfigDialog.normalize(key, Args.getString(context, "value").trim());
         if (!config.set(key, value)) {
             context.getSource().sendFailure(Localization.text(context.getSource(), "courierpost.command.config.invalid_value", value));
             return 0;
@@ -123,7 +121,7 @@ public final class CourierCommands {
     }
 
     private static int get(CommandContext<CommandSourceStack> context) {
-        String key = StringArgumentType.getString(context, "key");
+        String key = Args.getString(context, "key");
         String value = CourierPost.config().get(key);
         if (value == null) {
             context.getSource().sendFailure(Localization.text(context.getSource(), "courierpost.command.config.unknown_key", key));
@@ -134,8 +132,8 @@ public final class CourierCommands {
     }
 
     private static int set(CommandContext<CommandSourceStack> context) {
-        String key = StringArgumentType.getString(context, "key");
-        String value = StringArgumentType.getString(context, "value").trim();
+        String key = Args.getString(context, "key");
+        String value = Args.getString(context, "value").trim();
         CourierConfig config = CourierPost.config();
         if (config.get(key) == null) {
             context.getSource().sendFailure(Localization.text(context.getSource(), "courierpost.command.config.unknown_key", key));

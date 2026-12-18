@@ -2,9 +2,9 @@ package com.courierpost.command;
 
 import com.courierpost.chat.ChatHandler;
 import com.courierpost.chat.Localization;
+import com.courierpost.compat.Args;
 import com.courierpost.compat.Platform;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
@@ -13,7 +13,6 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.commands.arguments.MessageArgument;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,7 +33,7 @@ public final class WhisperCommands {
     private static final char SEPARATOR = ',';
     private static final String SPLIT_PATTERN = ",";
 
-    private static final SuggestionProvider<CommandSourceStack> TARGETS = (context, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> TARGETS = Args.server((server, builder) -> {
         String remaining = builder.getRemaining();
         if (remaining.indexOf(' ') >= 0) {
             return Suggestions.empty();
@@ -53,14 +52,14 @@ public final class WhisperCommands {
         }
 
         List<String> names = new ArrayList<>();
-        for (ServerPlayer player : context.getSource().getServer().getPlayerList().getPlayers()) {
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             String name = Platform.playerName(player);
             if (!chosen.contains(name.toLowerCase(Locale.ROOT))) {
                 names.add(name);
             }
         }
-        return SharedSuggestionProvider.suggest(names, builder.createOffset(builder.getStart() + comma + 1));
-    };
+        return Args.suggest(names, builder.createOffset(builder.getStart() + comma + 1));
+    });
 
     private WhisperCommands() {
     }
@@ -70,7 +69,7 @@ public final class WhisperCommands {
                 .then(argument("targets", EntityArgument.players())
                         .then(argument("message", MessageArgument.message())
                                 .executes(WhisperCommands::bySelector)))
-                .then(argument("line", StringArgumentType.greedyString())
+                .then(argument("line", Args.greedy())
                         .suggests(TARGETS)
                         .executes(WhisperCommands::byList)));
 
@@ -89,7 +88,7 @@ public final class WhisperCommands {
     private static int byList(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer sender = source.getPlayerOrException();
-        String line = StringArgumentType.getString(context, "line");
+        String line = Args.getString(context, "line");
 
         int space = line.indexOf(' ');
         if (space < 0) {

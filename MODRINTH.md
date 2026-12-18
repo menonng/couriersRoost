@@ -67,6 +67,7 @@ Download the file that matches your server's Minecraft version and loader. The F
 
 | Minecraft | Fabric | Forge |
 | --- | --- | --- |
+| 26.4.1 | yes | |
 | 26.3 | yes | yes |
 | 26.2 | yes | yes |
 | 26.1, 26.1.1 | yes | |
